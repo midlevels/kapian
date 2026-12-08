@@ -1,0 +1,32 @@
+Kapian character data: sources and attribution
+
+Jun Da Modern Chinese Character Frequency List
+The Beginner deck is retained from the existing Kapian data. Intermediate and
+Advanced targets are selected in frequency order from the Jun Da list, after
+excluding target glyphs already used. Pinyin data is from the MIT-licensed
+hanziDB.csv dataset by Rudd Fawcett:
+https://github.com/ruddfawcett/hanziDB.csv
+The MIT license is in JUNDA-LICENSE.txt.
+
+Unicode Unihan 18.0.0
+The new characters' English glosses and the Cantonese Jyutping readings use
+the kDefinition and kCantonese properties. Traditional variants may also use
+kTraditionalVariant. The full database and documentation are available at:
+https://www.unicode.org/Public/18.0.0/ucd/Unihan.zip
+https://www.unicode.org/reports/tr38/
+The Unicode License V3 notice is in UNICODE-LICENSE.txt.
+
+SUBTLEX-CH
+Two-character example words are selected by frequency from the Chinese
+subtitle corpus described by Cai and Brysbaert:
+Cai, Q. and Brysbaert, M. (2010), PLOS ONE 5(6): e10729.
+https://doi.org/10.1371/journal.pone.0010729
+The article and supplementary data are distributed under the Creative Commons
+Attribution License.
+
+CC-CEDICT
+Traditional forms for example words are matched against CC-CEDICT when an exact
+headword exists; otherwise Unicode Unihan variant data is used.
+https://cc-cedict.org/wiki/
+CC-CEDICT is licensed under Creative Commons Attribution-ShareAlike 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/

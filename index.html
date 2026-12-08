@@ -24,9 +24,17 @@
       <section id="setup-panel" class="panel setup-panel" aria-labelledby="setup-title">
         <p class="eyebrow">A little practice, one character at a time</p>
         <h1 id="setup-title">Set up your study session</h1>
-        <p class="intro">Choose a script and how many characters you want to study.</p>
+        <p class="intro">Choose a difficulty, script, and how many characters you want to study.</p>
 
         <form id="setup-form">
+          <label class="field-label" for="difficulty-select">Difficulty level</label>
+          <select id="difficulty-select" name="difficulty">
+            <option value="beginner">Beginner · original 300</option>
+            <option value="intermediate">Intermediate · next 300</option>
+            <option value="advanced">Advanced · next 300</option>
+          </select>
+          <p class="field-hint level-hint">Each level has 300 unique target characters.</p>
+
           <label class="field-label" for="script-select">Character script</label>
           <select id="script-select" name="script">
             <option value="simplified">Simplified Chinese · Mandarin pinyin</option>
@@ -84,6 +92,7 @@
               <span id="back-character" class="back-character"></span>
               <span id="pronunciation" class="pronunciation"></span>
               <span id="meaning" class="meaning"></span>
+              <span id="common-example" class="common-example"></span>
             </span>
           </span>
         </button>
@@ -103,6 +112,10 @@
         <button id="another-session" class="primary-button" type="button">Set up another session</button>
       </section>
     </main>
+
+    <footer class="app-footer">
+      <a href="./DATA-SOURCES.txt">Data sources and licenses</a>
+    </footer>
 
     <script type="module" src="/src/client.ts"></script>
   </body>

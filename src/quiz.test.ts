@@ -1,25 +1,47 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { characters } from './characters.js';
+import { characterDecks } from './characters.js';
 import { selectSessionCharacters } from './quiz.js';
 
-test('selects one character when the requested count is one', () => {
-  const session = selectSessionCharacters(characters, 1);
+const allCharacters = Object.values(characterDecks).flat();
 
-  assert.equal(session.length, 1);
+test('each difficulty contains 300 characters', () => {
+  for (const deck of Object.values(characterDecks)) {
+    assert.equal(deck.length, 300);
+  }
 });
 
-test('selects the full deck without duplicate characters', () => {
-  const session = selectSessionCharacters(characters, 300);
-  const glyphs = session.map((character) => character.simplified);
+test('target glyphs are unique across all difficulty levels', () => {
+  const seen = new Set<string>();
 
-  assert.equal(session.length, 300);
-  assert.equal(new Set(glyphs).size, 300);
-  assert.deepEqual(new Set(session), new Set(characters));
+  for (const character of allCharacters) {
+    for (const glyph of new Set([character.simplified, character.traditional])) {
+      assert.equal(seen.has(glyph), false, `${glyph} is assigned to more than one target`);
+      seen.add(glyph);
+    }
+  }
+});
+
+test('each character has a two-character example containing its target', () => {
+  for (const character of allCharacters) {
+    assert.equal(Array.from(character.example.simplified).length, 2);
+    assert.equal(Array.from(character.example.traditional).length, 2);
+    assert.ok(character.example.simplified.includes(character.simplified));
+  }
+});
+
+test('selects the requested number without repeating characters', () => {
+  const beginnerSession = selectSessionCharacters(characterDecks.beginner, 1);
+  const advancedSession = selectSessionCharacters(characterDecks.advanced, 300);
+
+  assert.equal(beginnerSession.length, 1);
+  assert.equal(advancedSession.length, 300);
+  assert.equal(new Set(advancedSession.map((character) => character.simplified)).size, 300);
+  assert.deepEqual(new Set(advancedSession), new Set(characterDecks.advanced));
 });
 
 test('rejects counts outside the available deck', () => {
   for (const count of [0, 301, 1.5, Number.NaN]) {
-    assert.throws(() => selectSessionCharacters(characters, count), RangeError);
+    assert.throws(() => selectSessionCharacters(characterDecks.beginner, count), RangeError);
   }
 });

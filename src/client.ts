@@ -1,7 +1,12 @@
 import './styles.css';
-import { characters } from './characters.js';
+import { characterDecks } from './characters.js';
 import { selectSessionCharacters } from './quiz.js';
-import type { Character, CharacterScript, SessionConfiguration } from './types.js';
+import type {
+  Character,
+  CharacterDifficulty,
+  CharacterScript,
+  SessionConfiguration,
+} from './types.js';
 
 function requireElement<T extends HTMLElement>(
   id: string,
@@ -17,6 +22,7 @@ function requireElement<T extends HTMLElement>(
 const elements = {
   setupPanel: requireElement('setup-panel', HTMLElement),
   setupForm: requireElement('setup-form', HTMLFormElement),
+  difficultySelect: requireElement('difficulty-select', HTMLSelectElement),
   scriptSelect: requireElement('script-select', HTMLSelectElement),
   countInput: requireElement('count-input', HTMLInputElement),
   startButton: requireElement('start-button', HTMLButtonElement),
@@ -26,6 +32,7 @@ const elements = {
   backCharacter: requireElement('back-character', HTMLSpanElement),
   pronunciation: requireElement('pronunciation', HTMLSpanElement),
   meaning: requireElement('meaning', HTMLSpanElement),
+  commonExample: requireElement('common-example', HTMLSpanElement),
   progressLabel: requireElement('progress-label', HTMLParagraphElement),
   progressTrack: requireElement('progress-track', HTMLDivElement),
   progressFill: requireElement('progress-fill', HTMLDivElement),
@@ -37,9 +44,23 @@ const elements = {
 };
 
 let session: Character[] = [];
-let configuration: SessionConfiguration = { script: 'simplified', count: 300 };
+let configuration: SessionConfiguration = {
+  script: 'simplified',
+  difficulty: 'beginner',
+  count: 300,
+};
 let currentIndex = 0;
 let isFlipped = false;
+
+const difficultyLabels: Record<CharacterDifficulty, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+};
+
+function isCharacterDifficulty(value: string): value is CharacterDifficulty {
+  return value === 'beginner' || value === 'intermediate' || value === 'advanced';
+}
 
 function currentCharacter(): Character {
   const character = session[currentIndex];
@@ -59,22 +80,27 @@ function renderCard(): void {
   const pronunciation = configuration.script === 'simplified'
     ? character.pinyin
     : character.jyutping;
+  const example = configuration.script === 'simplified'
+    ? character.example.simplified
+    : character.example.traditional;
 
   elements.frontCharacter.textContent = glyph;
   elements.backCharacter.textContent = glyph;
   elements.pronunciation.textContent = `${pronunciationLabel}: ${pronunciation}`;
   elements.meaning.textContent = character.meaning;
+  elements.commonExample.textContent = `Common word: ${example}`;
   elements.flashcard.classList.toggle('is-flipped', isFlipped);
   elements.flashcard.classList.toggle('has-identical-forms', identicalForms);
   elements.flashcard.setAttribute('aria-pressed', String(isFlipped));
   elements.flashcard.setAttribute(
     'aria-label',
     isFlipped
-      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Hide details.`
+      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. Common word: ${example}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Hide details.`
       : `${glyph}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Reveal pronunciation and meaning.`,
   );
 
-  elements.progressLabel.textContent = `${currentIndex + 1} of ${session.length}`;
+  elements.progressLabel.textContent =
+    `${difficultyLabels[configuration.difficulty]} · ${currentIndex + 1} of ${session.length}`;
   elements.progressTrack.setAttribute('aria-valuemax', String(session.length));
   elements.progressTrack.setAttribute('aria-valuenow', String(currentIndex + 1));
   elements.progressFill.style.width = `${((currentIndex + 1) / session.length) * 100}%`;
@@ -91,8 +117,17 @@ function showSetup(): void {
 }
 
 function startSession(): void {
+  const selectedDifficulty = elements.difficultySelect.value;
+  if (!isCharacterDifficulty(selectedDifficulty)) {
+    elements.difficultySelect.setCustomValidity('Choose a difficulty level.');
+    elements.difficultySelect.reportValidity();
+    return;
+  }
+  elements.difficultySelect.setCustomValidity('');
+
+  const selectedCharacters = characterDecks[selectedDifficulty];
   const count = elements.countInput.valueAsNumber;
-  if (!Number.isInteger(count) || count < 1 || count > characters.length) {
+  if (!Number.isInteger(count) || count < 1 || count > selectedCharacters.length) {
     elements.countInput.setCustomValidity('Enter a whole number from 1 to 300.');
     elements.countInput.reportValidity();
     return;
@@ -101,8 +136,8 @@ function startSession(): void {
 
   const script: CharacterScript =
     elements.scriptSelect.value === 'traditional' ? 'traditional' : 'simplified';
-  configuration = { script, count };
-  session = selectSessionCharacters(characters, count);
+  configuration = { script, difficulty: selectedDifficulty, count };
+  session = selectSessionCharacters(selectedCharacters, count);
   currentIndex = 0;
   isFlipped = false;
   elements.setupPanel.hidden = true;
@@ -128,8 +163,9 @@ function goToNext(): void {
   if (currentIndex === session.length - 1) {
     elements.studyPanel.hidden = true;
     elements.completePanel.hidden = false;
+    const plural = session.length === 1 ? 'character' : 'characters';
     elements.completeMessage.textContent =
-      `You studied all ${session.length} ${session.length === 1 ? 'character' : 'characters'}.`;
+      `You completed ${session.length} ${difficultyLabels[configuration.difficulty]} ${plural}.`;
     elements.anotherSession.focus();
     return;
   }

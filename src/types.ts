@@ -1,4 +1,10 @@
 export type CharacterScript = 'simplified' | 'traditional';
+export type CharacterDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface CharacterExample {
+  simplified: string;
+  traditional: string;
+}
 
 export interface Character {
   simplified: string;
@@ -6,9 +12,11 @@ export interface Character {
   pinyin: string;
   jyutping: string;
   meaning: string;
+  example: CharacterExample;
 }
 
 export interface SessionConfiguration {
   script: CharacterScript;
+  difficulty: CharacterDifficulty;
   count: number;
 }

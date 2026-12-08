@@ -169,6 +169,10 @@ input[type="number"] {
   font-size: 0.85rem;
 }
 
+.level-hint {
+  margin-bottom: 0.6rem;
+}
+
 .primary-button,
 .secondary-button {
   min-height: 2.9rem;
@@ -341,6 +345,15 @@ input[type="number"] {
   line-height: 1.5;
 }
 
+.common-example {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f6f8fc;
+  color: #40516a;
+  font-size: 1rem;
+}
+
 .card-help,
 .keyboard-help {
   margin: 0.8rem 0 0;
@@ -368,6 +381,23 @@ input[type="number"] {
 
 .complete-panel .intro {
   margin-bottom: 1.5rem;
+}
+
+.app-footer {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 0.75rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.app-footer a {
+  color: inherit;
+}
+
+.app-footer a:hover {
+  color: var(--blue);
 }
 
 @media (max-width: 520px) {
