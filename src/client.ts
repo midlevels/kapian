@@ -51,6 +51,7 @@ function currentCharacter(): Character {
 
 function renderCard(): void {
   const character = currentCharacter();
+  const identicalForms = character.simplified === character.traditional;
   const glyph = configuration.script === 'simplified'
     ? character.simplified
     : character.traditional;
@@ -64,12 +65,13 @@ function renderCard(): void {
   elements.pronunciation.textContent = `${pronunciationLabel}: ${pronunciation}`;
   elements.meaning.textContent = character.meaning;
   elements.flashcard.classList.toggle('is-flipped', isFlipped);
+  elements.flashcard.classList.toggle('has-identical-forms', identicalForms);
   elements.flashcard.setAttribute('aria-pressed', String(isFlipped));
   elements.flashcard.setAttribute(
     'aria-label',
     isFlipped
-      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. Hide details.`
-      : `${glyph}. Reveal pronunciation and meaning.`,
+      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Hide details.`
+      : `${glyph}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Reveal pronunciation and meaning.`,
   );
 
   elements.progressLabel.textContent = `${currentIndex + 1} of ${session.length}`;
