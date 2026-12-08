@@ -27,6 +27,9 @@ Attribution License.
 CC-CEDICT
 Traditional forms for example words are matched against CC-CEDICT when an exact
 headword exists; otherwise Unicode Unihan variant data is used.
+Example-word Mandarin Pinyin is taken from the matching CC-CEDICT entry when
+available; otherwise it is assembled from Unicode Unihan or hanziDB character
+readings.
 https://cc-cedict.org/wiki/
 CC-CEDICT is licensed under Creative Commons Attribution-ShareAlike 4.0:
 https://creativecommons.org/licenses/by-sa/4.0/

@@ -4,6 +4,7 @@ export type CharacterDifficulty = 'beginner' | 'intermediate' | 'advanced';
 export interface CharacterExample {
   simplified: string;
   traditional: string;
+  pinyin: string;
 }
 
 export interface Character {

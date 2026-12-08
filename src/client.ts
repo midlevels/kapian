@@ -89,14 +89,15 @@ function renderCard(): void {
   elements.backCharacter.textContent = glyph;
   elements.pronunciation.textContent = `${pronunciationLabel}: ${pronunciation}`;
   elements.meaning.textContent = character.meaning;
-  elements.commonExample.textContent = `Common word: ${example}`;
+  elements.commonExample.textContent =
+    `Common word: ${example} · Pinyin: ${character.example.pinyin}`;
   elements.flashcard.classList.toggle('is-flipped', isFlipped);
   elements.flashcard.classList.toggle('has-identical-forms', identicalForms);
   elements.flashcard.setAttribute('aria-pressed', String(isFlipped));
   elements.flashcard.setAttribute(
     'aria-label',
     isFlipped
-      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. Common word: ${example}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Hide details.`
+      ? `${glyph}. ${pronunciationLabel}: ${pronunciation}. Meaning: ${character.meaning}. Common word: ${example}. Pinyin: ${character.example.pinyin}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Hide details.`
       : `${glyph}. ${identicalForms ? 'Simplified and Traditional forms are identical. ' : ''}Reveal pronunciation and meaning.`,
   );
 

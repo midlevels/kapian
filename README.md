@@ -29,7 +29,7 @@ The production server serves the built app at http://localhost:3000. Set `PORT` 
 
 ## Study flow
 
-Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card.
+Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target and the word's Mandarin Pinyin. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card.
 
 Kapian displays only in-session progress. It does not record scores or save session history.
 

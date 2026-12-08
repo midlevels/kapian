@@ -26,6 +26,8 @@ test('each character has a two-character example containing its target', () => {
   for (const character of allCharacters) {
     assert.equal(Array.from(character.example.simplified).length, 2);
     assert.equal(Array.from(character.example.traditional).length, 2);
+    assert.ok(character.example.pinyin.trim().length > 0);
+    assert.equal(character.example.pinyin.trim().split(/\s+/).length, 2);
     assert.ok(character.example.simplified.includes(character.simplified));
   }
 });
