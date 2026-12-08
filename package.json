@@ -1,0 +1,26 @@
+{
+  "name": "kapian",
+  "version": "2.0.0",
+  "description": "Learn Chinese characters with configurable flash cards",
+  "type": "module",
+  "main": "dist/server/main.js",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build && tsc -p tsconfig.server.json",
+    "start": "node dist/server/main.js",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "test": "npm run build && node --test dist/server/quiz.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.5",
+    "@types/node": "^22.19.1",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

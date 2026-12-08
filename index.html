@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1117" />
+    <title>Kapian — Chinese Character Flash Cards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="brand" href="./" aria-label="Kapian home">
+        <span class="brand-mark" aria-hidden="true">卡</span>
+        <span>Kapian <span class="brand-subtitle">Chinese character cards</span></span>
+      </a>
+    </header>
+
+    <main class="app-shell">
+      <section id="setup-panel" class="panel setup-panel" aria-labelledby="setup-title">
+        <p class="eyebrow">A little practice, one character at a time</p>
+        <h1 id="setup-title">Set up your study session</h1>
+        <p class="intro">Choose a script and how many characters you want to study.</p>
+
+        <form id="setup-form">
+          <label class="field-label" for="script-select">Character script</label>
+          <select id="script-select" name="script">
+            <option value="simplified">Simplified Chinese · Mandarin pinyin</option>
+            <option value="traditional">Traditional Chinese · Cantonese Jyutping</option>
+          </select>
+
+          <label class="field-label" for="count-input">Characters in this session</label>
+          <input
+            id="count-input"
+            name="count"
+            type="number"
+            value="300"
+            min="1"
+            max="300"
+            step="1"
+            required
+            inputmode="numeric"
+          />
+          <p class="field-hint">Choose any whole number from 1 to 300.</p>
+
+          <button id="start-button" class="primary-button" type="submit">
+            Start studying
+          </button>
+        </form>
+      </section>
+
+      <section id="study-panel" class="study-panel" aria-label="Flashcard study" hidden>
+        <div class="study-meta">
+          <p id="progress-label" class="progress-label" aria-live="polite"></p>
+          <div
+            id="progress-track"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Session progress"
+            aria-valuemin="1"
+            aria-valuemax="300"
+            aria-valuenow="1"
+          >
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <button
+          id="flashcard"
+          class="flashcard"
+          type="button"
+          aria-pressed="false"
+          aria-label="Reveal pronunciation and meaning"
+        >
+          <span class="card-inner">
+            <span class="card-face card-front" aria-hidden="true">
+              <span id="front-character" class="front-character"></span>
+            </span>
+            <span class="card-face card-back" aria-hidden="true">
+              <span id="back-character" class="back-character"></span>
+              <span id="pronunciation" class="pronunciation"></span>
+              <span id="meaning" class="meaning"></span>
+            </span>
+          </span>
+        </button>
+        <p class="card-help">Select the card to reveal its pronunciation and meaning.</p>
+        <p class="keyboard-help">Keyboard: Space or Enter flips the focused card; ← / → navigates.</p>
+
+        <nav class="card-navigation" aria-label="Flashcard navigation">
+          <button id="previous-button" class="secondary-button" type="button">Previous</button>
+          <button id="next-button" class="primary-button" type="button">Next</button>
+        </nav>
+      </section>
+
+      <section id="complete-panel" class="panel complete-panel" aria-labelledby="complete-title" hidden>
+        <p class="eyebrow">Session complete</p>
+        <h1 id="complete-title">Nice work.</h1>
+        <p id="complete-message" class="intro"></p>
+        <button id="another-session" class="primary-button" type="button">Set up another session</button>
+      </section>
+    </main>
+
+    <script type="module" src="/src/client.ts"></script>
+  </body>
+</html>

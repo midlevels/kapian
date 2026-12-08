@@ -1,0 +1,381 @@
+:root {
+  color-scheme: dark;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: #e6edf3;
+  background: #0d1117;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --surface: #161b22;
+  --border: #30363d;
+  --muted: #8b949e;
+  --blue: #58a6ff;
+  --green: #3fb950;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0 1.25rem 3rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.app-header {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 1.25rem 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #e6edf3;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.4rem;
+  height: 2.4rem;
+  place-items: center;
+  border: 1px solid #244c70;
+  border-radius: 0.7rem;
+  color: var(--blue);
+  font-family: "Noto Sans SC", "Noto Sans TC", sans-serif;
+  font-size: 1.5rem;
+}
+
+.brand-subtitle {
+  margin-left: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.app-shell {
+  display: grid;
+  min-height: calc(100vh - 6rem);
+  place-items: center;
+}
+
+.panel,
+.study-panel {
+  width: min(100%, 620px);
+}
+
+.panel {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.eyebrow {
+  margin: 0 0 0.65rem;
+  color: var(--blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+  line-height: 1.2;
+}
+
+.intro {
+  margin: 0.8rem 0 1.75rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.status {
+  min-height: 1.4em;
+  margin: 0 0 1rem;
+  color: var(--muted);
+}
+
+.status[hidden] {
+  display: none;
+}
+
+.text-button {
+  margin: -0.5rem 0 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.field-label {
+  display: block;
+  margin: 1.25rem 0 0.5rem;
+  font-weight: 600;
+}
+
+select,
+input[type="number"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+.field-hint {
+  margin: 0.45rem 0 1.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.primary-button,
+.secondary-button {
+  min-height: 2.9rem;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.primary-button {
+  background: var(--blue);
+  color: #07111c;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #79b8ff;
+}
+
+.primary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.secondary-button {
+  border-color: var(--border);
+  background: transparent;
+  color: #e6edf3;
+}
+
+.secondary-button:hover:not(:disabled) {
+  border-color: var(--blue);
+}
+
+.secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.setup-panel .primary-button,
+.complete-panel .primary-button {
+  width: 100%;
+}
+
+.study-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.study-meta {
+  width: min(100%, 520px);
+  margin: 0 0 1.15rem;
+}
+
+.progress-label {
+  margin: 0 0 0.65rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.progress-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--blue);
+  transition: width 0.25s ease;
+}
+
+.flashcard {
+  width: min(100%, 520px);
+  height: min(58vh, 430px);
+  min-height: 300px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  perspective: 1200px;
+  text-align: center;
+}
+
+.card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 750ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.flashcard.is-flipped .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+}
+
+.front-character,
+.back-character {
+  font-family: "Noto Sans SC", "Noto Sans TC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1;
+}
+
+.front-character {
+  font-size: clamp(7rem, 24vw, 12rem);
+  font-weight: 700;
+}
+
+.back-character {
+  color: var(--blue);
+  font-size: clamp(3.5rem, 12vw, 5rem);
+  font-weight: 700;
+}
+
+.pronunciation {
+  color: #e6edf3;
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  font-weight: 700;
+}
+
+.meaning {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: clamp(1rem, 3.5vw, 1.2rem);
+  line-height: 1.5;
+}
+
+.card-help,
+.keyboard-help {
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.keyboard-help {
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.card-navigation {
+  display: flex;
+  width: min(100%, 520px);
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.complete-panel {
+  text-align: center;
+}
+
+.complete-panel .intro {
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 520px) {
+  body {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .brand-subtitle {
+    display: block;
+    margin: 0.1rem 0 0;
+  }
+
+  .flashcard {
+    height: min(54vh, 390px);
+    min-height: 260px;
+  }
+
+  .card-navigation button {
+    flex: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
