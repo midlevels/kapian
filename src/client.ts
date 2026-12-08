@@ -36,6 +36,7 @@ const elements = {
   progressLabel: requireElement('progress-label', HTMLParagraphElement),
   progressTrack: requireElement('progress-track', HTMLDivElement),
   progressFill: requireElement('progress-fill', HTMLDivElement),
+  cancelButton: requireElement('cancel-button', HTMLButtonElement),
   previousButton: requireElement('previous-button', HTMLButtonElement),
   nextButton: requireElement('next-button', HTMLButtonElement),
   completePanel: requireElement('complete-panel', HTMLElement),
@@ -116,6 +117,13 @@ function showSetup(): void {
   elements.startButton.focus();
 }
 
+function cancelSession(): void {
+  session = [];
+  currentIndex = 0;
+  isFlipped = false;
+  showSetup();
+}
+
 function startSession(): void {
   const selectedDifficulty = elements.difficultySelect.value;
   if (!isCharacterDifficulty(selectedDifficulty)) {
@@ -183,6 +191,7 @@ elements.countInput.addEventListener('input', () => {
   elements.countInput.setCustomValidity('');
 });
 elements.flashcard.addEventListener('click', flipCard);
+elements.cancelButton.addEventListener('click', cancelSession);
 elements.previousButton.addEventListener('click', goToPrevious);
 elements.nextButton.addEventListener('click', goToNext);
 elements.anotherSession.addEventListener('click', showSetup);
