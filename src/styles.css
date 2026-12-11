@@ -50,6 +50,9 @@ a:focus-visible {
 }
 
 .app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: min(100%, 900px);
   margin: 0 auto;
   padding: 1.25rem 0;
@@ -83,6 +86,11 @@ a:focus-visible {
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 400;
+}
+
+.reset-history-button {
+  margin: 0;
+  font-size: 0.85rem;
 }
 
 .app-shell {
@@ -423,9 +431,29 @@ input[type="number"] {
   gap: 0.65rem;
 }
 
+.quiz-choice-row {
+  display: flex;
+  width: 100%;
+  gap: 0.5rem;
+}
+
 .quiz-choice {
+  flex: 1;
   min-height: 3.2rem;
   text-align: left;
+}
+
+.audio-button {
+  width: 3.2rem;
+  min-height: 3.2rem;
+  padding: 0.5rem;
+  flex: 0 0 3.2rem;
+  font-size: 1.1rem;
+}
+
+.audio-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 .quiz-choice.quiz-correct {
@@ -465,6 +493,13 @@ input[type="number"] {
   color: var(--blue);
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+.weighted-average {
+  margin: 0 0 1.5rem;
+  color: #34445c;
+  font-weight: 700;
+  text-align: center;
 }
 
 .quiz-history {

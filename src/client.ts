@@ -53,7 +53,9 @@ const elements = {
   quizResult: requireElement('quiz-result', HTMLParagraphElement),
   quizHistory: requireElement('quiz-history', HTMLElement),
   quizHistoryContent: requireElement('quiz-history-content', HTMLDivElement),
+  weightedAverage: requireElement('weighted-average', HTMLParagraphElement),
   anotherSession: requireElement('another-session', HTMLButtonElement),
+  resetHistoryButton: requireElement('reset-history-button', HTMLButtonElement),
 };
 
 let session: Character[] = [];
@@ -72,6 +74,7 @@ let quizChoices: Character[] = [];
 interface QuizRecord {
   date: string;
   script: 'S' | 'T';
+  difficulty?: CharacterDifficulty;
   questions: number;
   correct: number;
   percentile: number;
@@ -111,6 +114,10 @@ function getQuizHistory(): QuizRecord[] {
       const candidate = record as Record<string, unknown>;
       return typeof candidate.date === 'string'
         && (candidate.script === 'S' || candidate.script === 'T')
+        && (candidate.difficulty === undefined
+          || candidate.difficulty === 'beginner'
+          || candidate.difficulty === 'intermediate'
+          || candidate.difficulty === 'advanced')
         && typeof candidate.questions === 'number'
         && typeof candidate.correct === 'number'
         && typeof candidate.percentile === 'number';
@@ -125,6 +132,7 @@ function saveQuizRecord(): QuizRecord {
   const record: QuizRecord = {
     date: new Date().toISOString(),
     script: configuration.script === 'simplified' ? 'S' : 'T',
+    difficulty: configuration.difficulty,
     questions: session.length,
     correct: quizCorrect,
     percentile: Math.round((quizCorrect / session.length) * 100),
@@ -146,13 +154,14 @@ function renderQuizHistory(): void {
   const table = document.createElement('table');
   table.className = 'history-table';
   table.innerHTML =
-    '<thead><tr><th scope="col">Date</th><th scope="col">Script</th><th scope="col">Questions</th><th scope="col">Correct</th><th scope="col">Percentile</th></tr></thead>';
+    '<thead><tr><th scope="col">Date</th><th scope="col">Level</th><th scope="col">Script</th><th scope="col">Questions</th><th scope="col">Correct</th><th scope="col">Percentile</th></tr></thead>';
   const body = document.createElement('tbody');
   for (const record of history) {
     const row = document.createElement('tr');
     const date = new Date(record.date);
     const values = [
       Number.isNaN(date.valueOf()) ? record.date : date.toLocaleDateString(),
+      record.difficulty ? difficultyLabels[record.difficulty] : 'Legacy',
       record.script,
       String(record.questions),
       String(record.correct),
@@ -169,6 +178,41 @@ function renderQuizHistory(): void {
   elements.quizHistoryContent.append(table);
 }
 
+function renderWeightedAverage(): void {
+  const history = getQuizHistory();
+  const difficultyWeights: Record<CharacterDifficulty, number> = {
+    beginner: 1,
+    intermediate: 2,
+    advanced: 3,
+  };
+  const weightedQuestions = history.reduce(
+    (total, record) => total + record.questions * (record.difficulty ? difficultyWeights[record.difficulty] : 1),
+    0,
+  );
+  const weightedCorrect = history.reduce(
+    (total, record) => total + record.correct * (record.difficulty ? difficultyWeights[record.difficulty] : 1),
+    0,
+  );
+  if (weightedQuestions === 0) {
+    elements.weightedAverage.hidden = true;
+    return;
+  }
+
+  const average = Math.round((weightedCorrect / weightedQuestions) * 100);
+  elements.weightedAverage.textContent =
+    `Weighted average across all quizzes: ${average}% (${weightedCorrect} of ${weightedQuestions} weighted points)`;
+  elements.weightedAverage.hidden = false;
+}
+
+function resetQuizHistory(): void {
+  if (!window.confirm('Reset all saved quiz history? This cannot be undone.')) return;
+  localStorage.removeItem(quizHistoryStorageKey);
+  if (!elements.completePanel.hidden && isQuizMode) {
+    renderQuizHistory();
+    renderWeightedAverage();
+  }
+}
+
 function renderQuiz(): void {
   const character = currentCharacter();
   const glyph = configuration.script === 'simplified'
@@ -183,12 +227,29 @@ function renderQuiz(): void {
   elements.quizPrompt.textContent = `Choose the ${pronunciationLabel} and English meaning:`;
   elements.quizChoices.replaceChildren();
   for (const [index, choice] of quizChoices.entries()) {
+    const choiceRow = document.createElement('div');
+    choiceRow.className = 'quiz-choice-row';
     const choiceButton = document.createElement('button');
     choiceButton.className = 'quiz-choice secondary-button';
     choiceButton.type = 'button';
     choiceButton.textContent = `${configuration.script === 'simplified' ? choice.pinyin : choice.jyutping} · ${choice.meaning}`;
     choiceButton.addEventListener('click', () => answerQuiz(index));
-    elements.quizChoices.append(choiceButton);
+    const audioButton = document.createElement('button');
+    audioButton.className = 'audio-button secondary-button';
+    audioButton.type = 'button';
+    audioButton.textContent = '🔊';
+    audioButton.setAttribute(
+      'aria-label',
+      `Play pronunciation for ${configuration.script === 'simplified' ? choice.pinyin : choice.jyutping}`,
+    );
+    audioButton.title = 'Play pronunciation';
+    audioButton.disabled = !('speechSynthesis' in window);
+    audioButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      speakPronunciation(choice);
+    });
+    choiceRow.append(choiceButton, audioButton);
+    elements.quizChoices.append(choiceRow);
   }
   elements.quizNextButton.hidden = true;
   elements.quizNextButton.textContent =
@@ -198,6 +259,16 @@ function renderQuiz(): void {
   elements.progressTrack.setAttribute('aria-valuemax', String(session.length));
   elements.progressTrack.setAttribute('aria-valuenow', String(currentIndex + 1));
   elements.progressFill.style.width = `${((currentIndex + 1) / session.length) * 100}%`;
+}
+
+function speakPronunciation(character: Character): void {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(
+    configuration.script === 'simplified' ? character.simplified : character.traditional,
+  );
+  utterance.lang = configuration.script === 'simplified' ? 'zh-CN' : 'zh-HK';
+  window.speechSynthesis.speak(utterance);
 }
 
 function renderCard(): void {
@@ -247,6 +318,7 @@ function showSetup(): void {
   elements.completePanel.hidden = true;
   elements.quizResult.hidden = true;
   elements.quizHistory.hidden = true;
+  elements.weightedAverage.hidden = true;
   elements.startButton.focus();
 }
 
@@ -322,7 +394,9 @@ function renderQuizQuestion(): void {
 function answerQuiz(choiceIndex: number): void {
   if (quizAnswered) return;
   quizAnswered = true;
-  const choiceButtons = Array.from(elements.quizChoices.querySelectorAll('button'));
+  const choiceButtons = Array.from(
+    elements.quizChoices.querySelectorAll<HTMLButtonElement>('.quiz-choice'),
+  );
   const selectedChoice = quizChoices[choiceIndex];
   const target = currentCharacter();
   if (selectedChoice === target) {
@@ -386,6 +460,7 @@ function finishQuiz(): void {
   elements.quizResult.hidden = false;
   elements.quizHistory.hidden = false;
   renderQuizHistory();
+  renderWeightedAverage();
   elements.anotherSession.focus();
 }
 
@@ -402,6 +477,7 @@ elements.cancelButton.addEventListener('click', cancelSession);
 elements.previousButton.addEventListener('click', goToPrevious);
 elements.nextButton.addEventListener('click', goToNext);
 elements.anotherSession.addEventListener('click', showSetup);
+elements.resetHistoryButton.addEventListener('click', resetQuizHistory);
 
 document.addEventListener('keydown', (event) => {
   if (

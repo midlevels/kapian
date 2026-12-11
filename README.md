@@ -45,7 +45,17 @@ Then open http://localhost:3000 in a browser.
 
 ## Study flow
 
-Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target and the word's Mandarin Pinyin. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card. Enable **Turn this into a multiple choice graded quiz** to answer five-choice questions using the selected reading and English description. Quiz results show a percentage-based percentile grade and are saved in the browser's local storage, with current and previous quiz records displayed after completion.
+Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target and the word's Mandarin Pinyin. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card. Enable **Turn this into a multiple choice graded quiz** to answer five-choice questions using the selected reading and English description. Quiz answer rows include browser speech controls for Mandarin or Cantonese pronunciation when speech synthesis is available. Quiz results show a percentage-based percentile grade, a difficulty-weighted average across all saved quizzes, and are saved in the browser's local storage, with current and previous quiz records displayed after completion.
+
+The final weighted average weights every quiz question by difficulty: Beginner
+questions have weight 1, Intermediate questions have weight 2, and Advanced
+questions have weight 3. It is calculated as the sum of correctly answered
+questions multiplied by their difficulty weights, divided by the sum of all
+question counts multiplied by their difficulty weights, then multiplied by
+100 and rounded to the nearest whole percent. Older quiz records created before
+difficulty was stored are included with the default weight of 1. Use the
+**Reset quiz history** button in the top-right corner to permanently clear the
+saved quiz records from the current browser.
 
 Kapian displays only in-session progress. It does not record scores or save session history.
 
