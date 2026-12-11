@@ -7,25 +7,41 @@ Kapian is a web app for studying 900 Chinese character targets across three conf
 - Node.js 22 or later
 - npm
 
-## Run locally
+## Run locally in a browser
+
+Install the dependencies, start the Vite development server, and open the
+address it prints in a browser:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal (normally http://127.0.0.1:5173).
+Open the Vite URL shown in the terminal (normally
+http://127.0.0.1:5173). Keep the terminal running while you use the app.
 
-## Build and start
+## Build and run the compiled app
+
+To create and run the production build locally:
 
 ```bash
 npm run typecheck
-npm test
 npm run build
 npm start
 ```
 
-The production server serves the built app at http://localhost:3000. Set `PORT` to use a different port.
+Then open http://localhost:3000 in a browser. Set `PORT` to use a different
+port, for example `PORT=8080 npm start`.
+
+The compiled zip can be run the same way after extracting it. From the
+extracted directory, install the production dependencies and start the server:
+
+```bash
+npm install --omit=dev
+npm start
+```
+
+Then open http://localhost:3000 in a browser.
 
 ## Study flow
 

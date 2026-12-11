@@ -33,6 +33,8 @@ const elements = {
   pronunciation: requireElement('pronunciation', HTMLSpanElement),
   meaning: requireElement('meaning', HTMLSpanElement),
   commonExample: requireElement('common-example', HTMLSpanElement),
+  translationButton: requireElement('translation-button', HTMLButtonElement),
+  commonWordTranslation: requireElement('common-word-translation', HTMLSpanElement),
   progressLabel: requireElement('progress-label', HTMLParagraphElement),
   progressTrack: requireElement('progress-track', HTMLDivElement),
   progressFill: requireElement('progress-fill', HTMLDivElement),
@@ -52,6 +54,7 @@ let configuration: SessionConfiguration = {
 };
 let currentIndex = 0;
 let isFlipped = false;
+let isCommonWordTranslationVisible = false;
 
 const difficultyLabels: Record<CharacterDifficulty, string> = {
   beginner: 'Beginner',
@@ -91,6 +94,15 @@ function renderCard(): void {
   elements.meaning.textContent = character.meaning;
   elements.commonExample.textContent =
     `Common word: ${example} · Pinyin: ${character.example.pinyin}`;
+  elements.commonWordTranslation.textContent = character.meaning;
+  elements.commonWordTranslation.hidden = !isCommonWordTranslationVisible;
+  elements.translationButton.textContent = isCommonWordTranslationVisible
+    ? 'Hide English translation '
+    : 'Reveal English translation ';
+  elements.translationButton.setAttribute(
+    'aria-expanded',
+    String(isCommonWordTranslationVisible),
+  );
   elements.flashcard.classList.toggle('is-flipped', isFlipped);
   elements.flashcard.classList.toggle('has-identical-forms', identicalForms);
   elements.flashcard.setAttribute('aria-pressed', String(isFlipped));
@@ -122,6 +134,7 @@ function cancelSession(): void {
   session = [];
   currentIndex = 0;
   isFlipped = false;
+  isCommonWordTranslationVisible = false;
   showSetup();
 }
 
@@ -149,6 +162,7 @@ function startSession(): void {
   session = selectSessionCharacters(selectedCharacters, count);
   currentIndex = 0;
   isFlipped = false;
+  isCommonWordTranslationVisible = false;
   elements.setupPanel.hidden = true;
   elements.completePanel.hidden = true;
   elements.studyPanel.hidden = false;
@@ -161,10 +175,16 @@ function flipCard(): void {
   renderCard();
 }
 
+function toggleCommonWordTranslation(): void {
+  isCommonWordTranslationVisible = !isCommonWordTranslationVisible;
+  renderCard();
+}
+
 function goToPrevious(): void {
   if (currentIndex === 0) return;
   currentIndex--;
   isFlipped = false;
+  isCommonWordTranslationVisible = false;
   renderCard();
 }
 
@@ -181,6 +201,7 @@ function goToNext(): void {
 
   currentIndex++;
   isFlipped = false;
+  isCommonWordTranslationVisible = false;
   renderCard();
 }
 
@@ -192,6 +213,7 @@ elements.countInput.addEventListener('input', () => {
   elements.countInput.setCustomValidity('');
 });
 elements.flashcard.addEventListener('click', flipCard);
+elements.translationButton.addEventListener('click', toggleCommonWordTranslation);
 elements.cancelButton.addEventListener('click', cancelSession);
 elements.previousButton.addEventListener('click', goToPrevious);
 elements.nextButton.addEventListener('click', goToNext);

@@ -354,6 +354,23 @@ input[type="number"] {
   font-size: 1rem;
 }
 
+.common-word-translation {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.translation-button {
+  margin: 0;
+}
+
+.translation {
+  color: #40516a;
+  font-size: 1rem;
+  text-align: center;
+}
+
 .card-help,
 .keyboard-help {
   margin: 0.8rem 0 0;
