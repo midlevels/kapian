@@ -25,16 +25,23 @@ const elements = {
   difficultySelect: requireElement('difficulty-select', HTMLSelectElement),
   scriptSelect: requireElement('script-select', HTMLSelectElement),
   countInput: requireElement('count-input', HTMLInputElement),
+  quizModeInput: requireElement('quiz-mode-input', HTMLInputElement),
   startButton: requireElement('start-button', HTMLButtonElement),
   studyPanel: requireElement('study-panel', HTMLElement),
+  quizInterface: requireElement('quiz-interface', HTMLDivElement),
+  quizCharacter: requireElement('quiz-character', HTMLDivElement),
+  quizPrompt: requireElement('quiz-prompt', HTMLParagraphElement),
+  quizChoices: requireElement('quiz-choices', HTMLDivElement),
+  quizNextButton: requireElement('quiz-next-button', HTMLButtonElement),
   flashcard: requireElement('flashcard', HTMLButtonElement),
+  cardHelp: requireElement('card-help', HTMLParagraphElement),
+  keyboardHelp: requireElement('keyboard-help', HTMLParagraphElement),
   frontCharacter: requireElement('front-character', HTMLSpanElement),
   backCharacter: requireElement('back-character', HTMLSpanElement),
   pronunciation: requireElement('pronunciation', HTMLSpanElement),
   meaning: requireElement('meaning', HTMLSpanElement),
   commonExample: requireElement('common-example', HTMLSpanElement),
-  translationButton: requireElement('translation-button', HTMLButtonElement),
-  commonWordTranslation: requireElement('common-word-translation', HTMLSpanElement),
+  identicalFormsHelp: requireElement('identical-forms-help', HTMLParagraphElement),
   progressLabel: requireElement('progress-label', HTMLParagraphElement),
   progressTrack: requireElement('progress-track', HTMLDivElement),
   progressFill: requireElement('progress-fill', HTMLDivElement),
@@ -43,6 +50,9 @@ const elements = {
   nextButton: requireElement('next-button', HTMLButtonElement),
   completePanel: requireElement('complete-panel', HTMLElement),
   completeMessage: requireElement('complete-message', HTMLParagraphElement),
+  quizResult: requireElement('quiz-result', HTMLParagraphElement),
+  quizHistory: requireElement('quiz-history', HTMLElement),
+  quizHistoryContent: requireElement('quiz-history-content', HTMLDivElement),
   anotherSession: requireElement('another-session', HTMLButtonElement),
 };
 
@@ -54,7 +64,20 @@ let configuration: SessionConfiguration = {
 };
 let currentIndex = 0;
 let isFlipped = false;
-let isCommonWordTranslationVisible = false;
+let isQuizMode = false;
+let quizCorrect = 0;
+let quizAnswered = false;
+let quizChoices: Character[] = [];
+
+interface QuizRecord {
+  date: string;
+  script: 'S' | 'T';
+  questions: number;
+  correct: number;
+  percentile: number;
+}
+
+const quizHistoryStorageKey = 'kapian-quiz-history';
 
 const difficultyLabels: Record<CharacterDifficulty, string> = {
   beginner: 'Beginner',
@@ -72,6 +95,109 @@ function currentCharacter(): Character {
     throw new RangeError('There is no character at the current session position.');
   }
   return character;
+}
+
+function getQuizHistory(): QuizRecord[] {
+  const storedHistory = localStorage.getItem(quizHistoryStorageKey);
+  if (!storedHistory) return [];
+
+  try {
+    const parsedHistory: unknown = JSON.parse(storedHistory);
+    if (!Array.isArray(parsedHistory)) {
+      throw new TypeError('Quiz history must be an array.');
+    }
+    return parsedHistory.filter((record): record is QuizRecord => {
+      if (!record || typeof record !== 'object') return false;
+      const candidate = record as Record<string, unknown>;
+      return typeof candidate.date === 'string'
+        && (candidate.script === 'S' || candidate.script === 'T')
+        && typeof candidate.questions === 'number'
+        && typeof candidate.correct === 'number'
+        && typeof candidate.percentile === 'number';
+    });
+  } catch (error) {
+    console.error('Unable to read quiz history.', error);
+    return [];
+  }
+}
+
+function saveQuizRecord(): QuizRecord {
+  const record: QuizRecord = {
+    date: new Date().toISOString(),
+    script: configuration.script === 'simplified' ? 'S' : 'T',
+    questions: session.length,
+    correct: quizCorrect,
+    percentile: Math.round((quizCorrect / session.length) * 100),
+  };
+  const history = [record, ...getQuizHistory()].slice(0, 50);
+  localStorage.setItem(quizHistoryStorageKey, JSON.stringify(history));
+  return record;
+}
+
+function renderQuizHistory(): void {
+  const history = getQuizHistory();
+  elements.quizHistoryContent.replaceChildren();
+
+  if (history.length === 0) {
+    elements.quizHistoryContent.textContent = 'No quizzes completed yet.';
+    return;
+  }
+
+  const table = document.createElement('table');
+  table.className = 'history-table';
+  table.innerHTML =
+    '<thead><tr><th scope="col">Date</th><th scope="col">Script</th><th scope="col">Questions</th><th scope="col">Correct</th><th scope="col">Percentile</th></tr></thead>';
+  const body = document.createElement('tbody');
+  for (const record of history) {
+    const row = document.createElement('tr');
+    const date = new Date(record.date);
+    const values = [
+      Number.isNaN(date.valueOf()) ? record.date : date.toLocaleDateString(),
+      record.script,
+      String(record.questions),
+      String(record.correct),
+      `${record.percentile}%`,
+    ];
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value;
+      row.append(cell);
+    }
+    body.append(row);
+  }
+  table.append(body);
+  elements.quizHistoryContent.append(table);
+}
+
+function renderQuiz(): void {
+  const character = currentCharacter();
+  const glyph = configuration.script === 'simplified'
+    ? character.simplified
+    : character.traditional;
+  const pronunciationLabel = configuration.script === 'simplified' ? 'Pinyin' : 'Jyutping';
+  const pronunciation = configuration.script === 'simplified'
+    ? character.pinyin
+    : character.jyutping;
+
+  elements.quizCharacter.textContent = glyph;
+  elements.quizPrompt.textContent = `Choose the ${pronunciationLabel} and English meaning:`;
+  elements.quizChoices.replaceChildren();
+  for (const [index, choice] of quizChoices.entries()) {
+    const choiceButton = document.createElement('button');
+    choiceButton.className = 'quiz-choice secondary-button';
+    choiceButton.type = 'button';
+    choiceButton.textContent = `${configuration.script === 'simplified' ? choice.pinyin : choice.jyutping} · ${choice.meaning}`;
+    choiceButton.addEventListener('click', () => answerQuiz(index));
+    elements.quizChoices.append(choiceButton);
+  }
+  elements.quizNextButton.hidden = true;
+  elements.quizNextButton.textContent =
+    currentIndex === session.length - 1 ? 'Finish quiz' : 'Next question';
+  elements.progressLabel.textContent =
+    `${difficultyLabels[configuration.difficulty]} quiz · ${currentIndex + 1} of ${session.length}`;
+  elements.progressTrack.setAttribute('aria-valuemax', String(session.length));
+  elements.progressTrack.setAttribute('aria-valuenow', String(currentIndex + 1));
+  elements.progressFill.style.width = `${((currentIndex + 1) / session.length) * 100}%`;
 }
 
 function renderCard(): void {
@@ -94,17 +220,9 @@ function renderCard(): void {
   elements.meaning.textContent = character.meaning;
   elements.commonExample.textContent =
     `Common word: ${example} · Pinyin: ${character.example.pinyin}`;
-  elements.commonWordTranslation.textContent = character.meaning;
-  elements.commonWordTranslation.hidden = !isCommonWordTranslationVisible;
-  elements.translationButton.textContent = isCommonWordTranslationVisible
-    ? 'Hide English translation '
-    : 'Reveal English translation ';
-  elements.translationButton.setAttribute(
-    'aria-expanded',
-    String(isCommonWordTranslationVisible),
-  );
   elements.flashcard.classList.toggle('is-flipped', isFlipped);
   elements.flashcard.classList.toggle('has-identical-forms', identicalForms);
+  elements.identicalFormsHelp.hidden = !identicalForms;
   elements.flashcard.setAttribute('aria-pressed', String(isFlipped));
   elements.flashcard.setAttribute(
     'aria-label',
@@ -127,6 +245,8 @@ function showSetup(): void {
   elements.setupPanel.hidden = false;
   elements.studyPanel.hidden = true;
   elements.completePanel.hidden = true;
+  elements.quizResult.hidden = true;
+  elements.quizHistory.hidden = true;
   elements.startButton.focus();
 }
 
@@ -134,7 +254,7 @@ function cancelSession(): void {
   session = [];
   currentIndex = 0;
   isFlipped = false;
-  isCommonWordTranslationVisible = false;
+  isQuizMode = false;
   showSetup();
 }
 
@@ -162,12 +282,59 @@ function startSession(): void {
   session = selectSessionCharacters(selectedCharacters, count);
   currentIndex = 0;
   isFlipped = false;
-  isCommonWordTranslationVisible = false;
+  isQuizMode = elements.quizModeInput.checked;
+  quizCorrect = 0;
+  quizAnswered = false;
   elements.setupPanel.hidden = true;
   elements.completePanel.hidden = true;
   elements.studyPanel.hidden = false;
-  renderCard();
-  elements.flashcard.focus();
+  elements.quizInterface.hidden = !isQuizMode;
+  elements.flashcard.hidden = isQuizMode;
+  elements.cardHelp.hidden = isQuizMode;
+  elements.keyboardHelp.hidden = isQuizMode;
+  elements.identicalFormsHelp.hidden = isQuizMode;
+  elements.previousButton.hidden = isQuizMode;
+  elements.nextButton.hidden = isQuizMode;
+  if (isQuizMode) {
+    elements.quizChoices.replaceChildren();
+    renderQuizQuestion();
+    elements.quizChoices.querySelector('button')?.focus();
+  } else {
+    elements.previousButton.hidden = false;
+    elements.nextButton.hidden = false;
+    renderCard();
+    elements.flashcard.focus();
+  }
+}
+
+function renderQuizQuestion(): void {
+  const selectedCharacters = characterDecks[configuration.difficulty];
+  const target = currentCharacter();
+  const distractors = selectSessionCharacters(
+    selectedCharacters.filter((character) => character !== target),
+    4,
+  );
+  quizChoices = [target, ...distractors].sort(() => Math.random() - 0.5);
+  quizAnswered = false;
+  renderQuiz();
+}
+
+function answerQuiz(choiceIndex: number): void {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const choiceButtons = Array.from(elements.quizChoices.querySelectorAll('button'));
+  const selectedChoice = quizChoices[choiceIndex];
+  const target = currentCharacter();
+  if (selectedChoice === target) {
+    quizCorrect++;
+    choiceButtons[choiceIndex]?.classList.add('quiz-correct');
+  } else {
+    choiceButtons[choiceIndex]?.classList.add('quiz-incorrect');
+    const correctIndex = quizChoices.indexOf(target);
+    choiceButtons[correctIndex]?.classList.add('quiz-correct');
+  }
+  for (const button of choiceButtons) button.disabled = true;
+  elements.quizNextButton.hidden = false;
 }
 
 function flipCard(): void {
@@ -175,20 +342,25 @@ function flipCard(): void {
   renderCard();
 }
 
-function toggleCommonWordTranslation(): void {
-  isCommonWordTranslationVisible = !isCommonWordTranslationVisible;
-  renderCard();
-}
-
 function goToPrevious(): void {
   if (currentIndex === 0) return;
   currentIndex--;
   isFlipped = false;
-  isCommonWordTranslationVisible = false;
   renderCard();
 }
 
 function goToNext(): void {
+  if (isQuizMode) {
+    if (!quizAnswered) return;
+    if (currentIndex === session.length - 1) {
+      finishQuiz();
+      return;
+    }
+    currentIndex++;
+    renderQuizQuestion();
+    return;
+  }
+
   if (currentIndex === session.length - 1) {
     elements.studyPanel.hidden = true;
     elements.completePanel.hidden = false;
@@ -201,8 +373,20 @@ function goToNext(): void {
 
   currentIndex++;
   isFlipped = false;
-  isCommonWordTranslationVisible = false;
   renderCard();
+}
+
+function finishQuiz(): void {
+  const record = saveQuizRecord();
+  elements.studyPanel.hidden = true;
+  elements.completePanel.hidden = false;
+  elements.completeMessage.textContent =
+    `You scored ${record.correct} out of ${record.questions}.`;
+  elements.quizResult.textContent = `Percentile grade: ${record.percentile}%`;
+  elements.quizResult.hidden = false;
+  elements.quizHistory.hidden = false;
+  renderQuizHistory();
+  elements.anotherSession.focus();
 }
 
 elements.setupForm.addEventListener('submit', (event) => {
@@ -213,7 +397,7 @@ elements.countInput.addEventListener('input', () => {
   elements.countInput.setCustomValidity('');
 });
 elements.flashcard.addEventListener('click', flipCard);
-elements.translationButton.addEventListener('click', toggleCommonWordTranslation);
+elements.quizNextButton.addEventListener('click', goToNext);
 elements.cancelButton.addEventListener('click', cancelSession);
 elements.previousButton.addEventListener('click', goToPrevious);
 elements.nextButton.addEventListener('click', goToNext);

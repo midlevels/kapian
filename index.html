@@ -54,6 +54,10 @@
             inputmode="numeric"
           />
           <p class="field-hint">Choose any whole number from 1 to 300.</p>
+          <label class="checkbox-label" for="quiz-mode-input">
+            <input id="quiz-mode-input" name="quiz-mode" type="checkbox" />
+            Turn this into a multiple choice graded quiz
+          </label>
 
           <button id="start-button" class="primary-button" type="submit">
             Start studying
@@ -77,6 +81,15 @@
           </div>
         </div>
 
+        <div id="quiz-interface" class="quiz-interface" hidden>
+          <div id="quiz-character" class="quiz-character" aria-label="Quiz character"></div>
+          <p id="quiz-prompt" class="quiz-prompt"></p>
+          <div id="quiz-choices" class="quiz-choices" role="group" aria-label="Answer choices"></div>
+          <button id="quiz-next-button" class="primary-button quiz-next-button" type="button" hidden>
+            Next question
+          </button>
+        </div>
+
         <button
           id="flashcard"
           class="flashcard"
@@ -96,20 +109,11 @@
             </span>
           </span>
         </button>
-        <div class="common-word-translation" aria-live="polite">
-          <button
-            id="translation-button"
-            class="text-button translation-button"
-            type="button"
-            aria-expanded="false"
-            aria-controls="common-word-translation"
-          >
-            Reveal English translation 
-          </button>
-          <span id="common-word-translation" class="translation" hidden></span>
-        </div>
-        <p class="card-help">Select the card to reveal its pronunciation and meaning.</p>
-        <p class="keyboard-help">Keyboard: Space or Enter flips the focused card; ← / → navigates.</p>
+        <p id="card-help" class="card-help">Select the card to reveal its pronunciation and meaning.</p>
+        <p id="keyboard-help" class="keyboard-help">Keyboard: Space or Enter flips the focused card; ← / → navigates.</p>
+        <p id="identical-forms-help" class="keyboard-help" hidden>
+          A green dot (<span class="legend-dot" aria-hidden="true"></span>) indicates the character is the same in Traditional and Simplified Chinese.
+        </p>
 
         <nav class="card-navigation" aria-label="Flashcard navigation">
           <button
@@ -129,6 +133,11 @@
         <p class="eyebrow">Session complete</p>
         <h1 id="complete-title">Nice work.</h1>
         <p id="complete-message" class="intro"></p>
+        <p id="quiz-result" class="quiz-result" hidden></p>
+        <section id="quiz-history" class="quiz-history" aria-labelledby="quiz-history-title" hidden>
+          <h2 id="quiz-history-title">Quiz history</h2>
+          <div id="quiz-history-content"></div>
+        </section>
         <button id="another-session" class="primary-button" type="button">Set up another session</button>
       </section>
     </main>

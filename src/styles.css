@@ -169,6 +169,24 @@ input[type="number"] {
   font-size: 0.85rem;
 }
 
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0.25rem 0 1.5rem;
+  color: #34445c;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.checkbox-label input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--blue);
+  flex: 0 0 auto;
+}
+
 .level-hint {
   margin-bottom: 0.6rem;
 }
@@ -354,23 +372,6 @@ input[type="number"] {
   font-size: 1rem;
 }
 
-.common-word-translation {
-  display: flex;
-  min-height: 2rem;
-  align-items: center;
-  justify-content: center;
-}
-
-.translation-button {
-  margin: 0;
-}
-
-.translation {
-  color: #40516a;
-  font-size: 1rem;
-  text-align: center;
-}
-
 .card-help,
 .keyboard-help {
   margin: 0.8rem 0 0;
@@ -382,6 +383,65 @@ input[type="number"] {
 .keyboard-help {
   margin-top: 0.35rem;
   font-size: 0.8rem;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 0.1rem;
+  border-radius: 50%;
+  background: var(--green);
+  vertical-align: 0.03em;
+}
+
+.quiz-interface {
+  display: flex;
+  width: min(100%, 520px);
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.quiz-character {
+  color: var(--blue);
+  font-family: "Noto Sans SC", "Noto Sans TC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(4.5rem, 15vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.quiz-prompt {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.quiz-choices {
+  display: grid;
+  width: 100%;
+  gap: 0.65rem;
+}
+
+.quiz-choice {
+  min-height: 3.2rem;
+  text-align: left;
+}
+
+.quiz-choice.quiz-correct {
+  border-color: var(--green);
+  background: #ecfdf3;
+  color: #166534;
+}
+
+.quiz-choice.quiz-incorrect {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.quiz-next-button {
+  align-self: stretch;
 }
 
 .card-navigation {
@@ -398,6 +458,43 @@ input[type="number"] {
 
 .complete-panel .intro {
   margin-bottom: 1.5rem;
+}
+
+.quiz-result {
+  margin: -0.5rem 0 1.5rem;
+  color: var(--blue);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.quiz-history {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+
+.quiz-history h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.1rem;
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+.history-table th,
+.history-table td {
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.history-table th {
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .app-footer {

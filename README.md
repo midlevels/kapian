@@ -45,7 +45,7 @@ Then open http://localhost:3000 in a browser.
 
 ## Study flow
 
-Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target and the word's Mandarin Pinyin. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card.
+Choose Beginner, Intermediate, or Advanced, then select Simplified Chinese with Mandarin pinyin or Traditional Chinese with Cantonese Jyutping. Each level contains 300 unique targets; choose 1–300 for a session. Targets do not repeat across levels. Each card's answer side also shows a common two-character word containing its target and the word's Mandarin Pinyin. The card front shows only the chosen character; click or tap it to flip and reveal its pronunciation, English meaning, and example. Use Previous/Next or the left/right arrow keys to navigate. Space or Enter flips the focused card. Enable **Turn this into a multiple choice graded quiz** to answer five-choice questions using the selected reading and English description. Quiz results show a percentage-based percentile grade and are saved in the browser's local storage, with current and previous quiz records displayed after completion.
 
 Kapian displays only in-session progress. It does not record scores or save session history.
 
